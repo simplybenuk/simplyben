@@ -14,7 +14,7 @@ CV files and the public page aligned on the role history and project status.
 - `/portfolio/` redirects to `/cv/` and is not indexed as a second page.
 - Download links use `../public/cv/` because the live GitHub Pages site uses
   its legacy repository-root source; this resolves to the files' published
-  URLs under `/public/cv/`.
+  URLs under `/public/cv/`. Vite rewrites these links to its copied assets under `/cv/` for builds.
 - The page is standalone HTML and CSS so it adds no runtime dependency or
   client-side data flow to the game.
 - The Vite build explicitly includes the existing homepage, chapter pages,
@@ -29,9 +29,9 @@ CV files and the public page aligned on the role history and project status.
   February 2023.
 - FutureNHS is presented as NHS Futures (formerly FutureNHS), with a link to
   the current NHS Futures site.
-- Wolds Record links only to the live app, described as a solo-built SaaS
-  product built with AI. The source repository is private, so it is not
-  linked or named.
+- Wolds Record links to its public product site, not the sign-in page or private repository.
+- The CV leads with current product ownership and career outcomes. The application PDF and DOCX put experience first and feature only Wolds Record and Product Mole; the full selection of projects remains online.
+- The legacy `/files/Whitfield-Heap_Ben_CV.pdf` path serves the refreshed PDF so old search results and inbound links no longer serve an outdated résumé on GitHub Pages.
 - BWH Agent Toolkit and BenOS are included as public projects with GitHub
   links and clear status labels.
 - SourList has been removed from the page and downloads because it is no
@@ -43,8 +43,7 @@ CV files and the public page aligned on the role history and project status.
   intentionally factual and restrained, based on the supplied links and
   public repository metadata.
 - The downloadable CV uses the supplied working draft as its factual source,
-  with the same public-safe Kahootz wording and the selected work section
-  added.
+  with the same public-safe Kahootz wording and selected examples after experience.
 - Role dates, titles, and quantified outcomes are flagged for a final
   comparison with the supplied working draft. No new metrics or achievements
   were invented.
@@ -73,9 +72,7 @@ CV files and the public page aligned on the role history and project status.
 - `/portfolio/` resolves to `/cv/`, and the canonical link points to
   `https://simplyben.co.uk/cv/`.
 - The homepage, CV, portfolio alias, chapter routes, PDF, and DOCX all return
-  HTTP 200 from the local preview. Browser downloads match the served final
-  PDF and DOCX; the PDF has three pages and the DOCX passes an archive
-  integrity check.
+  HTTP 200 from the local preview. The refreshed PDF has two pages. Both public PDF paths serve the same document and the DOCX passes an archive integrity check.
 - The DOCX render was inspected page by page. Its accessibility audit and
   table geometry audit both report zero findings.
 

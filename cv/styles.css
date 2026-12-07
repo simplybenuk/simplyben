@@ -201,8 +201,7 @@ a:hover {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 0.75fr);
   gap: clamp(3rem, 9vw, 9rem);
-  min-height: min(48rem, calc(100vh - 5.5rem));
-  padding: clamp(5.5rem, 11vw, 10rem) 0 clamp(4.5rem, 9vw, 8rem);
+  padding: clamp(3rem, 6vw, 5.5rem) 0 clamp(3rem, 5vw, 4.5rem);
   overflow: hidden;
   border-bottom: 1px solid var(--line);
 }
@@ -275,13 +274,35 @@ a:hover {
 }
 
 .hero h1 {
-  max-width: 10ch;
-  margin: 1.5rem 0 2rem;
+  max-width: 16ch;
+  margin: 1.2rem 0 1.35rem;
   font-family: var(--display);
-  font-size: clamp(3.7rem, 7.3vw, 8.4rem);
+  font-size: clamp(3.5rem, 5.5vw, 6rem);
   font-weight: 750;
   letter-spacing: -0.085em;
   line-height: 0.89;
+}
+
+.hero__outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 2rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__outcomes li {
+  max-width: 15rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.hero__outcomes strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.48rem;
+  line-height: 1.2;
 }
 
 .hero__intro {
@@ -1259,7 +1280,7 @@ a:hover {
   }
 
   .hero h1 {
-    font-size: clamp(3.6rem, 8vw, 6.5rem);
+    font-size: clamp(3rem, 6vw, 5.3rem);
   }
 
   .project-card,
@@ -1317,7 +1338,7 @@ a:hover {
   .hero {
     display: block;
     min-height: auto;
-    padding: 5rem 0 4.5rem;
+    padding: 2.5rem 0 3rem;
   }
 
   .hero::before {
