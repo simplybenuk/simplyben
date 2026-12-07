@@ -290,15 +290,9 @@ def add_bullet(document, num_id, text, lead=None):
     return paragraph
 
 
-def add_section_heading(document, label, title):
-    kicker = document.add_paragraph(style="CV Kicker")
-    kicker.paragraph_format.space_before = Pt(14)
-    run = kicker.add_run(label.upper())
-    set_run_font(run, name="Consolas", size=10.5, color=CORAL, bold=True)
-    set_keep_with_next(kicker)
-
+def add_section_heading(document, label):
     heading = document.add_paragraph(style="Heading 1")
-    run = heading.add_run(title)
+    run = heading.add_run(label)
     set_run_font(run, name="Calibri", size=16, color=TEAL, bold=True)
     set_paragraph_border(heading, side="bottom", color=LINE, size="6", space="5")
     set_keep_with_next(heading)
@@ -338,60 +332,16 @@ def add_role(document, num_id, company, role, dates, context, bullets, context_l
 def add_project_table(document):
     rows = [
         (
-            "Product Mole",
-            "LIVE / IN USE\nKahootz AI / product work",
-            "A local-first context system for product managers and AI assistants. Live and in use at Kahootz as part of my AI and product work.",
-            [("GitHub repo", "https://github.com/simplybenuk/product-mole")],
-        ),
-        (
             "Wolds Record",
-            "LIVE SAAS\nAI-built SaaS",
-            "The live Wolds Record app, a SaaS product I built solo with AI.",
-            [
-                ("Open app", "https://app.woldsrecord.com"),
-            ],
+            "LIVE BETA",
+            "Built a SaaS product after seeing a canine massage practitioner lose time finding past notes. It keeps session notes, consent forms and vet reports on one record. Feedback from founding practitioners led to a shorter route from the calendar to session notes and an easier way to copy previous notes.",
+            [("See Wolds Record", "https://www.woldsrecord.com/")],
         ),
         (
-            "The Guide",
-            "EXPERIMENT\nAI / interactive story",
-            "A mobile-first AI adventure experience.",
-            [
-                ("Open The Guide", "https://simplybenuk.github.io/the-guide/"),
-                ("GitHub repo", "https://github.com/simplybenuk/the-guide"),
-            ],
-        ),
-        (
-            "BWH Agent Toolkit",
-            "PUBLIC TOOLKIT\nAgentic workflow / skills",
-            "A workflow and set of skills for agentic working, from product discovery and specification through delivery, verification, and review.",
-            [("GitHub repo", "https://github.com/simplybenuk/bwh-ai-workflow")],
-        ),
-        (
-            "Clicksheet",
-            "LIVE EXTENSION\nChrome / agent context",
-            "An open-source Chrome extension that records a browser journey and turns it into a single visual contact sheet, so a coding agent can see how an interface works.",
-            [
-                ("Chrome Web Store", "https://chromewebstore.google.com/detail/clicksheet/dgnnbgckkjhofopbppdonmokionbajjp"),
-                ("GitHub repo", "https://github.com/simplybenuk/clicksheet"),
-            ],
-        ),
-        (
-            "BenOS",
-            "PUBLIC PROJECT\nLocal-first micro-apps",
-            "A local-first collection of tiny personal micro-apps. Browser-only tools with no accounts, sync, or cloud.",
-            [
-                ("Open BenOS", "https://simplybenuk.github.io/BenOS/"),
-                ("GitHub repo", "https://github.com/simplybenuk/BenOS"),
-            ],
-        ),
-        (
-            "Playful experiments",
-            "INTERACTIVE\nGames / interfaces",
-            "The point-and-click puzzle story behind simplyben.co.uk, plus small browser games such as Dodge Balls.",
-            [
-                ("Site repo", "https://github.com/simplybenuk/simplyben"),
-                ("Dodge Balls", "https://dodgeballs.simplyben.co.uk/"),
-            ],
+            "Product Mole",
+            "IN USE AT KAHOOTZ",
+            "Built a local-first tool to organise product feedback, surface recurring themes and retain the evidence behind product decisions.",
+            [("GitHub repo", "https://github.com/simplybenuk/product-mole")],
         ),
     ]
 
@@ -459,9 +409,9 @@ def build_document(output_path: Path):
     section = document.sections[0]
     section.page_width = Inches(8.5)
     section.page_height = Inches(11)
-    section.top_margin = Inches(1)
+    section.top_margin = Inches(0.82)
     section.right_margin = Inches(1)
-    section.bottom_margin = Inches(1)
+    section.bottom_margin = Inches(0.82)
     section.left_margin = Inches(1)
     section.header_distance = Inches(0.492)
     section.footer_distance = Inches(0.492)
@@ -546,25 +496,17 @@ def build_document(output_path: Path):
     current_role = current.add_run("Head of Product at Kahootz  /  February 2025 to present")
     set_run_font(current_role, size=10, color=INK, bold=True)
 
-    add_section_heading(document, "Profile", "A product leader for the messy middle")
+    add_section_heading(document, "Profile")
     profile = document.add_paragraph()
     profile.paragraph_format.space_after = Pt(10)
     profile_run = profile.add_run(
-        "Product leader with 17 years' experience across B2B SaaS, public-sector, healthtech, and tech-for-good environments. "
-        "I shape product strategy, lead discovery, build evidence-led operating models, and help teams align around measurable outcomes. "
-        "Currently Head of Product at Kahootz, combining product leadership with hands-on delivery, analytics, enterprise assurance, and practical AI integration."
+        "Head of Product for secure B2B SaaS, with a background in healthtech and public services. "
+        "At NHS England, grew FutureNHS from 8,000 to more than 50,000 monthly active users and secured £1.5m for its rebuild. "
+        "I lead product strategy and delivery and build software myself to test ideas with users."
     )
     set_run_font(profile_run, size=10.5, color=INK)
 
-    add_section_heading(document, "Selected work", "Things I have built, shaped, and kept curious")
-    add_project_table(document)
-
-    add_section_heading(document, "Experience", "Product leadership across SaaS and public services")
-    experience_intro = document.add_paragraph(style="CV Small")
-    experience_intro.paragraph_format.space_after = Pt(11)
-    experience_intro_run = experience_intro.add_run("Strategy, discovery, delivery, analytics, and the systems that help teams make better decisions.")
-    set_run_font(experience_intro_run, size=9.5, color=MUTED)
-
+    add_section_heading(document, "Experience")
     add_role(
         document,
         bullet_num_id,
@@ -573,11 +515,10 @@ def build_document(output_path: Path):
         "February 2025 to present",
         "Secure B2B collaboration SaaS platform",
         [
-            "Introduced clearer ownership of roadmap, prioritisation, and product decision-making across the organisation.",
-            "Introduced a development portfolio and reporting model across product development, internal work, client-facing work, support, and bug fixing.",
-            "Product Mole is live and in use at Kahootz as part of my AI and product work.",
-            "Oversee support and security alongside product, including ISMS management and ISO 27001 and Cyber Essentials compliance.",
-            "Member of the Senior Leadership Team, contributing to company-level priorities beyond product.",
+            "Own product strategy, roadmap and prioritisation for a secure collaboration platform, partnering with Engineering on scope, release priorities and what to measure.",
+            "Introduced portfolio reporting so senior leaders could see the trade-offs between new product work, customer commitments, maintenance and fixes.",
+            "Lead AI enablement across Kahootz; built Product Mole to organise product feedback and identify recurring themes.",
+            "Member of the senior leadership team; line-manage the Head of Support and run the ISO 27001 management system.",
         ],
     )
     add_role(
@@ -622,7 +563,10 @@ def build_document(output_path: Path):
         context_link=("NHS Futures", "https://future.nhs.uk/"),
     )
 
-    add_section_heading(document, "Earlier career", "A foundation in delivery and systems")
+    add_section_heading(document, "Selected work")
+    add_project_table(document)
+
+    add_section_heading(document, "Earlier career")
     earlier = document.add_paragraph()
     earlier.paragraph_format.space_after = Pt(12)
     earlier_run = earlier.add_run(
@@ -632,7 +576,7 @@ def build_document(output_path: Path):
     )
     set_run_font(earlier_run, size=9.5, color=INK)
 
-    add_section_heading(document, "Qualifications and tools", "The useful specifics")
+    add_section_heading(document, "Qualifications and tools")
     qualification = document.add_paragraph(style="CV Small")
     qualification.paragraph_format.space_after = Pt(7)
     q_label = qualification.add_run("QUALIFICATIONS  ")
