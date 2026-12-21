@@ -14,7 +14,6 @@ from pathlib import Path
 from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_LINE_SPACING, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -23,18 +22,13 @@ from docx.shared import Inches, Pt, RGBColor
 
 PAGE_WIDTH_DXA = 12240
 PAGE_HEIGHT_DXA = 15840
-CONTENT_WIDTH_DXA = 9360
-TABLE_INDENT_DXA = 120
 
 INK = "102A2F"
 MUTED = "536467"
 TEAL = "0E5E64"
 CORAL = "A8432F"
-ACID = "D7F276"
 PAPER = "EEF0E9"
-WHITE = "FFFEF8"
 LINE = "C8D0CA"
-LIGHT_BLUE = "E7F1F0"
 
 
 def set_run_font(run, name="Calibri", size=None, color=INK, bold=None, italic=None):
@@ -78,74 +72,6 @@ def get_or_add(parent, tag):
     return child
 
 
-def set_cell_shading(cell, fill):
-    tc_pr = cell._tc.get_or_add_tcPr()
-    shd = get_or_add(tc_pr, "w:shd")
-    shd.set(qn("w:fill"), fill)
-    shd.set(qn("w:val"), "clear")
-
-
-def set_cell_margins(cell, top=50, start=120, bottom=50, end=120):
-    tc_pr = cell._tc.get_or_add_tcPr()
-    tc_mar = get_or_add(tc_pr, "w:tcMar")
-    for margin, value in (("top", top), ("start", start), ("bottom", bottom), ("end", end)):
-        node = get_or_add(tc_mar, f"w:{margin}")
-        node.set(qn("w:w"), str(value))
-        node.set(qn("w:type"), "dxa")
-
-
-def set_cell_width(cell, width_dxa):
-    tc_pr = cell._tc.get_or_add_tcPr()
-    tc_w = get_or_add(tc_pr, "w:tcW")
-    tc_w.set(qn("w:w"), str(width_dxa))
-    tc_w.set(qn("w:type"), "dxa")
-
-
-def set_table_geometry(table, widths_dxa, indent_dxa=TABLE_INDENT_DXA, border_color=LINE):
-    table.autofit = False
-    tbl = table._tbl
-    tbl_pr = tbl.tblPr
-
-    tbl_w = get_or_add(tbl_pr, "w:tblW")
-    tbl_w.set(qn("w:w"), str(sum(widths_dxa)))
-    tbl_w.set(qn("w:type"), "dxa")
-
-    tbl_ind = get_or_add(tbl_pr, "w:tblInd")
-    tbl_ind.set(qn("w:w"), str(indent_dxa))
-    tbl_ind.set(qn("w:type"), "dxa")
-
-    layout = get_or_add(tbl_pr, "w:tblLayout")
-    layout.set(qn("w:type"), "fixed")
-
-    grid = tbl.tblGrid
-    for child in list(grid):
-        grid.remove(child)
-    for width in widths_dxa:
-        grid_col = OxmlElement("w:gridCol")
-        grid_col.set(qn("w:w"), str(width))
-        grid.append(grid_col)
-
-    borders = get_or_add(tbl_pr, "w:tblBorders")
-    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
-        node = get_or_add(borders, f"w:{edge}")
-        node.set(qn("w:val"), "single" if edge in ("top", "bottom", "insideH") else "nil")
-        node.set(qn("w:sz"), "6")
-        node.set(qn("w:space"), "0")
-        node.set(qn("w:color"), border_color)
-
-    for row in table.rows:
-        for index, cell in enumerate(row.cells):
-            set_cell_width(cell, widths_dxa[index])
-            set_cell_margins(cell)
-            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-
-
-def mark_header_row(row):
-    tr_pr = row._tr.get_or_add_trPr()
-    header = get_or_add(tr_pr, "w:tblHeader")
-    header.set(qn("w:val"), "true")
-
-
 def set_paragraph_border(paragraph, side="bottom", color=CORAL, size="12", space="4"):
     p_pr = paragraph._p.get_or_add_pPr()
     borders = get_or_add(p_pr, "w:pBdr")
@@ -154,12 +80,6 @@ def set_paragraph_border(paragraph, side="bottom", color=CORAL, size="12", space
     border.set(qn("w:sz"), size)
     border.set(qn("w:space"), space)
     border.set(qn("w:color"), color)
-
-
-def set_paragraph_shading(paragraph, fill):
-    p_pr = paragraph._p.get_or_add_pPr()
-    shd = get_or_add(p_pr, "w:shd")
-    shd.set(qn("w:fill"), fill)
 
 
 def set_keep_with_next(paragraph, value=True):
@@ -329,67 +249,37 @@ def add_role(document, num_id, company, role, dates, context, bullets, context_l
         add_bullet(document, num_id, text, lead=text.split(":", 1)[0] + ":" if ":" in text else None)
 
 
-def add_project_table(document):
-    rows = [
+def add_selected_work(document):
+    """Plain paragraphs, not a table, so CV screening parsers read each entry in order."""
+    projects = [
         (
             "Wolds Record",
-            "LIVE BETA",
+            "live beta",
             "Built a SaaS product after seeing a canine massage practitioner lose time finding past notes. It keeps session notes, consent forms and vet reports on one record. Feedback from founding practitioners led to a shorter route from the calendar to session notes and an easier way to copy previous notes.",
-            [("See Wolds Record", "https://www.woldsrecord.com/")],
+            ("woldsrecord.com", "https://www.woldsrecord.com/"),
         ),
         (
             "Product Mole",
-            "IN USE AT KAHOOTZ",
+            "in use",
             "Built a local-first tool to organise product feedback, surface recurring themes and retain the evidence behind product decisions.",
-            [("GitHub repo", "https://github.com/simplybenuk/product-mole")],
+            ("github.com/simplybenuk/product-mole", "https://github.com/simplybenuk/product-mole"),
         ),
     ]
+    for index, (name, status, description, (link_text, link_url)) in enumerate(projects):
+        heading = document.add_paragraph(style="CV Role")
+        heading.paragraph_format.space_before = Pt(4 if index else 2)
+        name_run = heading.add_run(name)
+        set_run_font(name_run, size=11, color=TEAL, bold=True)
+        status_run = heading.add_run(f"  ({status})")
+        set_run_font(status_run, size=9.3, color=MUTED, italic=True)
+        set_keep_with_next(heading)
 
-    table = document.add_table(rows=0, cols=2)
-    table.style = "Table Grid"
-
-    header_row = table.add_row()
-    mark_header_row(header_row)
-    header_left, header_right = header_row.cells
-    set_cell_shading(header_left, INK)
-    set_cell_shading(header_right, INK)
-    header_left_para = header_left.paragraphs[0]
-    header_right_para = header_right.paragraphs[0]
-    for paragraph, text in ((header_left_para, "PROJECT / STATUS"), (header_right_para, "WHAT IT IS / LINKS")):
-        paragraph.paragraph_format.space_after = Pt(0)
-        run = paragraph.add_run(text)
-        set_run_font(run, name="Consolas", size=7.1, color=WHITE, bold=True)
-
-    for name, meta, description, links in rows:
-        row = table.add_row()
-        get_or_add(row._tr.get_or_add_trPr(), "w:cantSplit").set(qn("w:val"), "true")
-        left, right = row.cells
-        set_cell_shading(left, LIGHT_BLUE)
-        left_para = left.paragraphs[0]
-        left_para.paragraph_format.space_after = Pt(3)
-        name_run = left_para.add_run(name)
-        set_run_font(name_run, size=10.2, color=INK, bold=True)
-        meta_para = left.add_paragraph()
-        meta_para.paragraph_format.space_after = Pt(0)
-        meta_para.paragraph_format.line_spacing = 1.0
-        meta_run = meta_para.add_run(meta)
-        set_run_font(meta_run, name="Consolas", size=7.1, color=TEAL, bold=True)
-
-        right_para = right.paragraphs[0]
-        right_para.paragraph_format.space_after = Pt(3)
-        description_run = right_para.add_run(description)
-        set_run_font(description_run, size=9.1, color=INK)
-        links_para = right.add_paragraph()
-        links_para.paragraph_format.space_after = Pt(0)
-        for index, (label, url) in enumerate(links):
-            if index:
-                separator = links_para.add_run("  ·  ")
-                set_run_font(separator, name="Consolas", size=7.3, color=MUTED)
-            add_hyperlink(links_para, label, url, color=TEAL, size=7.8)
-    # Re-apply the exact geometry after rows exist so every cell carries the
-    # same DXA width and padding as the table grid.
-    set_table_geometry(table, [2450, 6910])
-    return table
+        body = document.add_paragraph()
+        body.paragraph_format.space_after = Pt(4)
+        body.paragraph_format.line_spacing = 1.1
+        body_run = body.add_run(description + " ")
+        set_run_font(body_run, size=9.6, color=INK)
+        add_hyperlink(body, link_text, link_url, color=TEAL, size=9.3)
 
 
 def set_document_properties(document):
@@ -449,13 +339,6 @@ def build_document(output_path: Path):
 
     bullet_num_id = create_bullet_numbering(document)
 
-    header = section.header
-    header_para = header.paragraphs[0]
-    header_para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    header_para.paragraph_format.space_after = Pt(0)
-    header_run = header_para.add_run("BEN WHITFIELD-HEAP  /  PRODUCT LEADER")
-    set_run_font(header_run, name="Consolas", size=7.8, color=MUTED, bold=True)
-
     footer = section.footer
     footer_para = footer.paragraphs[0]
     footer_para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -486,16 +369,6 @@ def build_document(output_path: Path):
     add_hyperlink(contact, "linkedin.com/in/simplyben", "https://www.linkedin.com/in/simplyben", size=9)
     set_paragraph_border(contact, side="bottom", color=CORAL, size="12", space="8")
 
-    current = document.add_paragraph(style="CV Small")
-    set_paragraph_shading(current, ACID)
-    current.paragraph_format.space_before = Pt(3)
-    current.paragraph_format.space_after = Pt(10)
-    current.paragraph_format.left_indent = Inches(0.12)
-    current_run = current.add_run("CURRENTLY  ")
-    set_run_font(current_run, name="Consolas", size=8, color=TEAL, bold=True)
-    current_role = current.add_run("Head of Product at Kahootz  /  February 2025 to present")
-    set_run_font(current_role, size=10, color=INK, bold=True)
-
     add_section_heading(document, "Profile")
     profile = document.add_paragraph()
     profile.paragraph_format.space_after = Pt(10)
@@ -515,10 +388,10 @@ def build_document(output_path: Path):
         "February 2025 to present",
         "Secure B2B collaboration SaaS platform",
         [
-            "Own product strategy, roadmap and prioritisation for a secure collaboration platform, partnering with Engineering on scope, release priorities and what to measure.",
+            "Own product strategy, roadmap and prioritisation for a secure collaboration platform, working with an engineering team of five developers on scope, release priorities and what to measure.",
             "Introduced portfolio reporting so senior leaders could see the trade-offs between new product work, customer commitments, maintenance and fixes.",
-            "Lead AI enablement across Kahootz; built Product Mole to organise product feedback and identify recurring themes.",
-            "Member of the senior leadership team; line-manage the Head of Support and run the ISO 27001 management system.",
+            "Lead AI enablement across the company; built Product Mole to organise product feedback and identify recurring themes.",
+            "Member of the senior leadership team; line-manage a Product Manager and the Customer Support Manager, and run the ISO 27001 management system.",
         ],
     )
     add_role(
@@ -529,9 +402,9 @@ def build_document(output_path: Path):
         "May 2024 to January 2025",
         "Digital agency specialising in public-sector innovation",
         [
+            "Extended the initial commission from two to nine months by building client confidence through actionable insight and securing additional design resource.",
             "Led the Department for Transport Respond transformation, creating a three-year roadmap toward automation and identifying AI-powered opportunities for policy drafting, testing, and insight.",
             "Managed a multidisciplinary team of five across product, design, and research, and introduced engagement and satisfaction baselines using Azure Application Insights.",
-            "Extended the initial commission from two to nine months by building client confidence through actionable insight and securing additional design resource.",
         ],
     )
     add_role(
@@ -564,7 +437,7 @@ def build_document(output_path: Path):
     )
 
     add_section_heading(document, "Selected work")
-    add_project_table(document)
+    add_selected_work(document)
 
     add_section_heading(document, "Earlier career")
     earlier = document.add_paragraph()
