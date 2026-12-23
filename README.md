@@ -6,35 +6,34 @@ A point-and-click puzzle story disguised as a personal site. The experience is i
 
 - [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
 - [Vite](https://vitejs.dev/) for the build toolchain
-- [React Router](https://reactrouter.com/) using a `HashRouter` so refreshes work on GitHub Pages
+- Plain HTML and JavaScript modules for the live game pages
 
-The build output is a static bundle (`dist/`) that can be uploaded to GitHub Pages or served by any static host. All puzzle state lives on the client (localStorage) so no backend is required.
+GitHub Pages serves this repository's `main` branch as it is, with no build step. The game pages must therefore run as raw files: plain JavaScript modules, no TypeScript or npm imports. `npm run build` also bundles them into `dist/` for any other static host.
 
-## Chapter 1
+All progress lives in the browser under one `localStorage` key, `simplyben_game`.
 
-Chapter 1 acts as the scaffolding for future chapters:
+## The game
 
-1. **Avatar scene** – A portrait demands several deliberate presses before it will react.
-2. **Blackout** – The entire viewport turns into an empty void that only responds after more prodding.
-3. **Torch mode** – Unlocks a pointer/touch driven spotlight revealing hidden glyphs and clues for future chapters.
+| Page | What happens |
+| --- | --- |
+| `index.html` | Press the portrait five times. An iris closes a little with each press. |
+| `chapter1/` | **Dark Maze Escape.** Three floors by torchlight. Floor 1 is the original maze. Floor 2 is generated, and the torch burns down unless you find embers. Floor 3 has four lamps to light and something that hunts you between them. |
+| `chapter2/` | **Signal Relay.** Repeat the signal on four pads for five rounds. Round 4 is backwards, and round 5 turns the dial before you answer. An endless mode opens afterwards. |
+| `chapter3/` | **Bent Light.** Turn mirrors to send light into every eye. Five levels, adding half-mirrors and then coloured glass. |
+| `chapter4/` | Next chapter pending. Shows your best results, with links to replay. |
 
-The chapter logic is isolated inside `src/chapters/chapter1` with a small state machine so new chapters can reuse the same structure.
+The same four signals (rose circle, blue square, amber triangle, green diamond) run through every chapter. The order you light the lamps in chapter 1 becomes the first signal in chapter 2.
 
-Player progress for each chapter is stored locally (e.g. `localStorage.chapter1_state`) so returning visitors resume where they left off. A small “Reset memory” control lets you start the sequence again during development/testing.
+### Where things live
 
-## Chapter 2
+- `game/shared.js`: saved progress, sound, the iris transition and the four signals
+- `game/game.css`: shared colours, buttons and focus styles
+- `chapter1/maze.js` and `chapter3/beams.js`: game rules with no page code, so the tests can run them
+- `chapter3/levels.js`: the mirror levels, as text grids
 
-Chapter 2 now lives at `chapter2/index.html` as a standalone static puzzle called **Signal Relay**.
+To add a mirror level, add its grid to `chapter3/levels.js` with the fewest turns that solve it as `par`. The tests fail if the level cannot be solved or `par` is wrong.
 
-- You must replay short direction sequences across 3 rounds.
-- It uses a minimalist 4-pad pattern memory game with click/tap controls for desktop and mobile play.
-- Completing the puzzle advances to `/chapter3/`.
-
-## Next Chapter (Pending)
-
-The former Chapter 2 placeholder has moved to `chapter3/index.html` and now acts as the current end-of-story holding page.
-
-The Chapter 1 maze (`chapter1/index.html`) still links to `/chapter2/`, so the main path remains connected.
+`src/` holds an earlier React version of chapter 1. The live pages do not use it.
 
 ## Development
 
@@ -43,13 +42,20 @@ npm install
 npm run dev
 ```
 
-The dev server runs at <http://localhost:5173> by default. Because the router uses hash-based URLs, you can refresh without worrying about 404s.
+The dev server runs at <http://localhost:5173> by default.
 
 Additional static chapter entry points are available at:
 
 - <http://localhost:5173/chapter1/>
 - <http://localhost:5173/chapter2/>
 - <http://localhost:5173/chapter3/>
+- <http://localhost:5173/chapter4/>
+
+To check that every maze and mirror level can be finished:
+
+```bash
+npm test
+```
 
 To create a production build:
 
@@ -57,4 +63,4 @@ To create a production build:
 npm run build
 ```
 
-The compiled assets live in `dist/`. Deploy that folder to GitHub Pages (or any static host) along with the generated `CNAME` file so the custom domain keeps working.
+The compiled assets live in `dist/`. Deploy that folder to any static host along with the generated `CNAME` file so the custom domain keeps working.

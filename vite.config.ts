@@ -36,6 +36,7 @@ export default defineConfig({
         chapter1: resolve(root, 'chapter1/index.html'),
         chapter2: resolve(root, 'chapter2/index.html'),
         chapter3: resolve(root, 'chapter3/index.html'),
+        chapter4: resolve(root, 'chapter4/index.html'),
         iris: resolve(root, 'iris.html'),
         cv: resolve(root, 'cv/index.html'),
         portfolio: resolve(root, 'portfolio/index.html'),
