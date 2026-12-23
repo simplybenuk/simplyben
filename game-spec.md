@@ -48,7 +48,8 @@ Rationale:
 - **Chapters** are the top-level units and can map to routes:
   - `#/` → Chapter 1
   - `#/chapter2` → Chapter 2 (Signal Relay)
-  - `#/chapter3` → Next Chapter (Pending)
+  - `#/chapter3` → Chapter 3 (Bent Light)
+  - `#/chapter4` → Next Chapter (Pending)
 - **Puzzles** live *inside* chapters as **state**, not separate URLs.
 
 Goal:

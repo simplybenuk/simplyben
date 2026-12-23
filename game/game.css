@@ -1,0 +1,120 @@
+:root {
+  color-scheme: dark;
+  --ground: #0a0c12;
+  --raised: #161a25;
+  --line: #343d54;
+  --text: #dbe3f5;
+  --quiet: #939db5;
+  --flame: #ffb347;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: #050609; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.iris {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Starts shut, until the script paints it. */
+.iris--shut:not([style]) { background: #050609; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  color: var(--quiet);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar p { margin: 0; }
+.bar__tools { display: flex; gap: 8px; }
+
+.quiet-button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgb(22 26 37 / 0.8);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.quiet-button:hover { border-color: var(--quiet); }
+.quiet-button:active { transform: translateY(1px); }
+
+.onward {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--flame);
+  color: #1d1204;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.onward:hover { background: #ffc46e; }
+
+:focus-visible { outline: 3px solid #9fd0ff; outline-offset: 3px; }
+
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Keyboard and screen reader way past a chapter that depends on sight or timing. */
+.skip {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  z-index: 40;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--ground);
+  transform: translate(-50%, -200%);
+}
+
+.skip:focus { transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

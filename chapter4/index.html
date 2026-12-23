@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Next Chapter Pending</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../game/game.css" />
+
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #222 0, #050505 55%, #000 100%);
+      color: #c7c7c7;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: manipulation;
+      text-align: center;
+    }
+
+    #message-main {
+      font-size: 1rem;
+      opacity: 0.9;
+      user-select: none;
+      max-width: 80%;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      opacity: 0.7;
+      user-select: none;
+    }
+
+    #dot {
+      margin: 6px 0;
+      font-size: 1.8rem;
+      opacity: 0.4;
+      animation: blink 1.6s infinite ease-in-out;
+      user-select: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.15; transform: scale(1); }
+      50%      { opacity: 0.8; transform: scale(1.2); }
+    }
+
+    #hint {
+      position: fixed;
+      bottom: 70px;
+      left: 20px;
+      font-size: 0.875rem;
+      color: #777;
+      user-select: none;
+      opacity: 0.7;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+
+    #hint.active {
+      color: #aaa;
+      opacity: 1;
+    }
+
+    #link-wrapper {
+      position: fixed;
+      bottom: 18px;
+      right: 20px;
+      left: 20px;
+      text-align: right;
+      font-size: 0.875rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #link-wrapper.visible {
+      opacity: 0.9;
+      pointer-events: auto;
+    }
+
+    #link-wrapper a {
+      color: #8ab4ff;
+      text-decoration: none;
+      border-bottom: 1px dashed #8ab4ff66;
+    }
+
+    #link-wrapper a:hover {
+      border-bottom-style: solid;
+    }
+
+    #sparks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #record {
+      position: relative;
+      width: min(400px, calc(100% - 32px));
+      margin: 10px 0 60px;
+      padding: 0;
+      list-style: none;
+    }
+
+    #record a {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 4px;
+      border-top: 1px solid #333;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    #record a:hover { color: #fff; border-color: #888; }
+    #record span:last-child { color: var(--flame); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+
+<body>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+  <div id="message-main">Next chapter pending.</div>
+  <div id="status" role="status">You can wait. Or you can try something else.</div>
+  <div id="dot" aria-hidden="true">•</div>
+  <ul id="record" aria-label="Your best so far. Each one can be played again." hidden></ul>
+
+  <div id="hint">tapping doesn’t help&nbsp;.&nbsp;.&nbsp;.&nbsp;probably</div>
+
+  <div id="link-wrapper">
+    While you wait, you can inspect my
+    <a href="https://www.linkedin.com/in/simplyben" target="_blank" rel="noreferrer">
+      professional disguise
+    </a>.
+  </div>
+
+  <canvas class="iris iris--shut" aria-hidden="true"></canvas>
+  <noscript><style>.iris { display: none; }</style></noscript>
+
+  <script type="module">
+    import { SIGNALS, formatTime, load, openIris, reducedMotion, signalPath, signalTone } from '../game/shared.js';
+    import { LEVELS } from '../chapter3/levels.js';
+
+    let taps = 0;
+    const messageMain = document.getElementById("message-main");
+    const status = document.getElementById("status");
+    const hint = document.getElementById("hint");
+    const linkWrapper = document.getElementById("link-wrapper");
+    linkWrapper.inert = true; // out of the tab order until it can be seen
+
+    document.body.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("a")) return;
+      taps++;
+      addSpark(event.clientX, event.clientY);
+
+      if (taps === 3) {
+        hint.classList.add("active");
+        hint.textContent = "…you are still tapping.";
+      }
+
+      if (taps === 6) {
+        status.textContent = "Okay, you’re clearly not a passive observer.";
+      }
+
+      if (taps === 9) {
+        linkWrapper.classList.add("visible");
+        linkWrapper.inert = false;
+        status.textContent = "Fine. Here’s something vaguely sensible while this chapter loads itself in.";
+        messageMain.textContent = "The next chapter will show up when it’s ready. Unlike most roadmaps.";
+      }
+    });
+
+    /* What you managed on the way here. Each line replays its chapter. */
+    const { mazeBest, relayBest, lightBest } = load();
+    const lines = [];
+    if (mazeBest) lines.push(["/chapter1/", "Out of the dark in", formatTime(mazeBest)]);
+    if (relayBest) lines.push(["/chapter2/", "Longest signal", String(relayBest)]);
+    if (lightBest && LEVELS.every((_, i) => lightBest[i])) {
+      const total = LEVELS.reduce((sum, _, i) => sum + lightBest[i], 0);
+      const par = LEVELS.reduce((sum, level) => sum + level.par, 0);
+      lines.push(["/chapter3/", "Turns to bend the light", total <= par ? `${total}, perfect` : `${total}, best is ${par}`]);
+    }
+    const record = document.getElementById("record");
+    for (const [href, label, value] of lines) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.dataset.iris = "";
+      for (const text of [label, value]) {
+        const span = document.createElement("span");
+        span.textContent = text;
+        link.append(span);
+      }
+      const item = document.createElement("li");
+      item.append(link);
+      record.append(item);
+    }
+    record.hidden = !lines.length;
+
+    /* Tapping still doesn’t help. It does leave a mark. */
+    const canvas = document.getElementById("sparks");
+    const ctx = canvas.getContext("2d");
+    let sparks = [];
+    let running = false;
+
+    function addSpark(x, y) {
+      const signal = taps % SIGNALS.length;
+      signalTone(signal, { gain: 0.3 });
+      sparks.push({ x, y, signal, born: performance.now() });
+      if (!running) {
+        running = true;
+        requestAnimationFrame(draw);
+      }
+    }
+
+    function draw(now) {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * ratio;
+      canvas.height = innerHeight * ratio;
+      ctx.scale(ratio, ratio);
+      sparks = sparks.filter((spark) => now - spark.born < 2600);
+      for (const { x, y, signal, born } of sparks) {
+        const age = Math.max(0, (now - born) / 2600);
+        ctx.globalAlpha = 1 - age;
+        ctx.strokeStyle = SIGNALS[signal].colour;
+        ctx.lineWidth = 2;
+        signalPath(ctx, signal, x, y, reducedMotion.matches ? 18 : 10 + 60 * (1 - (1 - age) ** 3));
+        ctx.stroke();
+      }
+      if (sparks.length) requestAnimationFrame(draw);
+      else running = false;
+    }
+
+    openIris({ time: 900 });
+  </script>
+</body>
+</html>
