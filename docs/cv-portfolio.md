@@ -31,6 +31,11 @@ CV files and the public page aligned on the role history and project status.
   the current NHS Futures site.
 - Wolds Record links to its public product site, not the sign-in page or private repository.
 - The CV leads with current product ownership and career outcomes. The application PDF and DOCX put experience first and feature only Wolds Record and Product Mole; the full selection of projects remains online.
+- After a December 2026 screening review, the application PDF and DOCX list
+  selected work as plain paragraphs rather than a table, drop the repeated
+  running header and the highlighted "Currently" banner, and state the Kahootz
+  remit: line management of a Product Manager and the Customer Support
+  Manager, working with an engineering team of five developers.
 - The legacy `/files/Whitfield-Heap_Ben_CV.pdf` path serves the refreshed PDF so old search results and inbound links no longer serve an outdated résumé on GitHub Pages.
 - BWH Agent Toolkit and BenOS are included as public projects with GitHub
   links and clear status labels.
